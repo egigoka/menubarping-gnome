@@ -1,6 +1,8 @@
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
+import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 class MenuBarPingPreferences extends ExtensionPreferences {
@@ -261,7 +263,7 @@ class MenuBarPingPreferences extends ExtensionPreferences {
         };
         
         updateStatus();
-        Timeout.add_seconds(5, updateStatus); // Update every 5 seconds
+        GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 5, updateStatus);
     }
 }
 
