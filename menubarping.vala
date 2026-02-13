@@ -249,7 +249,12 @@ public class MenuBarPing : GLib.Object {
         
         try {
             string cmd = @"ping -c 1 -W $(timeout_seconds) $(host)";
-            int exit_code = Posix.system(cmd);
+            int exit_code = 0;
+            try {
+                Process.spawn_command_line_sync(cmd, null, null, out exit_code);
+            } catch (Error e) {
+                exit_code = 1;
+            }
             is_up = exit_code == 0;
             
             if (is_up) {

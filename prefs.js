@@ -236,30 +236,26 @@ class MenuBarPingPreferences extends ExtensionPreferences {
     }
     
     _setupStatusUpdates(countryRow, ipRow, vpnRow) {
-        // Update status periodically
+        const statusFilePath = GLib.get_user_cache_dir() + '/menubarping-status';
+        
         const updateStatus = () => {
             try {
-                const proc = Gio.Subprocess.new(
-                    ['/home/user/.local/bin/menubarping', '--status-once'],
-                    Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE
-                );
+                const statusFile = Gio.File.new_for_path(statusFilePath);
+                if (!statusFile.query_exists(null)) {
+                    return true;
+                }
                 
-                proc.communicate_utf8_async(null, null, (source, result) => {
-                    try {
-                        const [, stdout] = source.communicate_utf8_finish(result);
-                        if (stdout) {
-                            const data = JSON.parse(stdout);
-                            countryRow.subtitle = data.country;
-                            ipRow.subtitle = data.publicIP;
-                            vpnRow.subtitle = data.vpnNotActive ? '💀 not active' : '🥽 active';
-                        }
-                    } catch (e) {
-                        // Ignore errors in status updates
-                    }
-                });
+                const [ok, contents] = statusFile.load_contents(null);
+                if (!ok) return true;
+                
+                const data = JSON.parse(new TextDecoder().decode(contents));
+                countryRow.subtitle = data.country || 'Unknown';
+                ipRow.subtitle = data.publicIP || 'Unknown';
+                vpnRow.subtitle = data.vpnNotActive ? 'not active' : 'active';
             } catch (e) {
-                // Ignore if binary not available
+                // Ignore errors - file may not exist yet
             }
+            return true;
         };
         
         updateStatus();

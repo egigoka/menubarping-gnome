@@ -13,6 +13,7 @@ class MenuBarPing extends PanelMenu.Button {
     _settings;
     _statusLabel;
     _monitorProcess;
+    _dbusConnection = null;
     _currentStatus = {
         country: '!?',
         publicIP: '255.255.255.255',
@@ -25,23 +26,20 @@ class MenuBarPing extends PanelMenu.Button {
         super(0.0, 'MenuBarPing', false);
         this._settings = settings;
         
-        // Create status label
         this._statusLabel = new St.Label({
             text: 'MP',
             y_align: Clutter.ActorAlign.CENTER
         });
         this.add_child(this._statusLabel);
         
-        // Create menu
         this._buildMenu();
-        
-        // Start monitoring
         this._startMonitoring();
         
-        // Connect to settings changes
         this._settings.connect('changed', () => {
             this._restartMonitoring();
         });
+        
+        this._registerDbus();
     }
 
     _buildMenu() {
@@ -221,6 +219,18 @@ class MenuBarPing extends PanelMenu.Button {
         this._currentStatus = data;
         this._updateTitle();
         this._updateMenu();
+        
+        // Write status to shared file
+        try {
+            const statusFile = Gio.File.new_for_path(GLib.get_user_cache_dir() + '/menubarping-status');
+            const [ok, etag] = statusFile.replace_contents(
+                new TextEncoder().encode(JSON.stringify(data)),
+                null,
+                false,
+                Gio.FileCreateFlags.REPLACE_DESTINATION,
+                null
+            );
+        } catch (e) {}
     }
 
     _restartMonitoring() {
@@ -241,13 +251,54 @@ class MenuBarPing extends PanelMenu.Button {
         if (this._monitorProcess) {
             this._monitorProcess.force_exit();
         }
+        this._unregisterDbus();
         this.destroy();
+    }
+
+    _registerDbus() {
+        try {
+            const nodeInfo = Gio.DBusNodeInfo.new_for_xml(`
+                <node>
+                    <interface name="org.gnome.extensions.menubarping">
+                        <method name="GetStatus">
+                            <arg type="s" name="status" direction="out"/>
+                        </method>
+                    </interface>
+                </node>
+            `);
+            
+            this._dbusConnection = Gio.DBus.session;
+            this._dbusConnection.register_object(
+                '/org/gnome/extensions/menubarping',
+                nodeInfo.interfaces[0],
+                this._handleDbusMethod.bind(this)
+            );
+        } catch (e) {
+            logError(e, 'MenuBarPing: Failed to register D-Bus');
+        }
+    }
+
+    _unregisterDbus() {
+        try {
+            if (this._dbusConnection) {
+                this._dbusConnection.unregister_object('/org/gnome/extensions/menubarping');
+                this._dbusConnection = null;
+            }
+        } catch (e) {}
+    }
+
+    _handleDbusMethod(connection, sender, objectPath, interfaceName, methodName, parameters, invocation) {
+        if (methodName === 'GetStatus') {
+            const status = JSON.stringify(this._currentStatus);
+            invocation.return_value(new GLib.Variant('(s)', [status]));
+        }
     }
 
     destroy() {
         if (this._monitorProcess) {
             this._monitorProcess.force_exit();
         }
+        this._unregisterDbus();
         super.destroy();
     }
 }
