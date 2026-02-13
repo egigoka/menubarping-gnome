@@ -236,25 +236,30 @@ class MenuBarPingPreferences extends ExtensionPreferences {
     }
     
     _setupStatusUpdates(countryRow, ipRow, vpnRow) {
-        const statusFilePath = GLib.get_user_cache_dir() + '/menubarping-status';
-        
         const updateStatus = () => {
-            try {
-                const statusFile = Gio.File.new_for_path(statusFilePath);
-                if (!statusFile.query_exists(null)) {
-                    return true;
+            Gio.DBus.session.call(
+                'org.gnome.extensions.menubarping',
+                '/org/gnome/extensions/menubarping',
+                'org.gnome.extensions.menubarping',
+                'GetStatus',
+                null,
+                new GLib.VariantType('(s)'),
+                Gio.DBusCallFlags.NONE,
+                -1,
+                null,
+                (connection, result) => {
+                    try {
+                        const reply = connection.call_finish(result);
+                        const status = reply.deep_unpack();
+                        const data = JSON.parse(status);
+                        countryRow.subtitle = data.country || 'Unknown';
+                        ipRow.subtitle = data.publicIP || 'Unknown';
+                        vpnRow.subtitle = data.vpnNotActive ? 'not active' : 'active';
+                    } catch (e) {
+                        // D-Bus call failed
+                    }
                 }
-                
-                const [ok, contents] = statusFile.load_contents(null);
-                if (!ok) return true;
-                
-                const data = JSON.parse(new TextDecoder().decode(contents));
-                countryRow.subtitle = data.country || 'Unknown';
-                ipRow.subtitle = data.publicIP || 'Unknown';
-                vpnRow.subtitle = data.vpnNotActive ? 'not active' : 'active';
-            } catch (e) {
-                // Ignore errors - file may not exist yet
-            }
+            );
             return true;
         };
         
