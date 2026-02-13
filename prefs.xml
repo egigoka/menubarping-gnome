@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <object class="AdwPreferencesWindow" id="preferences_window">
+    <property name="title">MenuBarPing Settings</property>
+    <property name="default-width">600</property>
+    <property name="default-height">700</property>
+    <property name="modal">True</property>
+    
+    <child>
+      <object class="AdwPreferencesPage">
+        <property name="title">MenuBarPing</property>
+        <property name="icon-name">network-wired-symbolic</property>
+        
+        <!-- Status Section -->
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Status</property>
+            <property name="description">Current connectivity status</property>
+            
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Country</property>
+                <property name="subtitle" bind-source="country_label" bind-property="label" bind-flags="bidirectional"/>
+                <property name="selectable">False</property>
+              </object>
+            </child>
+            
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Public IP</property>
+                <property name="subtitle" bind-source="ip_label" bind-property="label" bind-flags="bidirectional"/>
+                <property name="selectable">False</property>
+              </object>
+            </child>
+            
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">VPN</property>
+                <property name="subtitle" bind-source="vpn_label" bind-property="label" bind-flags="bidirectional"/>
+                <property name="selectable">False</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        
+        <!-- Settings Section -->
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Settings</property>
+            <property name="description">Configure monitoring behavior</property>
+            
+            <child>
+              <object class="AdwSwitchRow">
+                <property name="title">Include Apple check</property>
+                <property name="subtitle">Check Apple captive portal detection endpoint</property>
+                <property name="active" bind-source="settings" bind-property="include-apple-check" bind-flags="bidirectional"/>
+              </object>
+            </child>
+            
+            <child>
+              <object class="AdwSwitchRow">
+                <property name="title">Include Microsoft check</property>
+                <property name="subtitle">Check Microsoft NCSI endpoint</property>
+                <property name="active" bind-source="settings" bind-property="include-microsoft-check" bind-flags="bidirectional"/>
+              </object>
+            </child>
+            
+            <child>
+              <object class="AdwSwitchRow">
+                <property name="title">Include router</property>
+                <property name="subtitle">Ping the default router (192.168.1.1)</property>
+                <property name="active" bind-source="settings" bind-property="include-router-check" bind-flags="bidirectional"/>
+              </object>
+            </child>
+            
+            <child>
+              <object class="AdwSwitchRow">
+                <property name="title">VPN safety check</property>
+                <property name="subtitle">Show VPN status for restricted countries</property>
+                <property name="active" bind-source="settings" bind-property="include-vpn-check" bind-flags="bidirectional"/>
+              </object>
+            </child>
+            
+            <child>
+              <object class="AdwComboRow">
+                <property name="title">Ping interval</property>
+                <property name="subtitle">How often to check connectivity</property>
+                <property name="model">interval_model</property>
+              </object>
+            </child>
+            
+            <child>
+              <object class="AdwSpinRow">
+                <property name="title">Ignored timeouts</property>
+                <property name="subtitle">How many consecutive failures to ignore</property>
+                <property name="adjustment">ignored_adjustment</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        
+        <!-- Custom Domains Section -->
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Custom Domains</property>
+            <property name="description">Additional hostnames to ping</property>
+            
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Add custom domain</property>
+                <child type="suffix">
+                  <object class="GtkBox">
+                    <property name="spacing">6</property>
+                    
+                    <child>
+                      <object class="GtkEntry" id="domain_entry">
+                        <property name="placeholder-text">example.com</property>
+                        <property name="width-request">200</property>
+                      </object>
+                    </child>
+                    
+                    <child>
+                      <object class="GtkButton" id="add_button">
+                        <property name="label">Add</property>
+                        <signal name="clicked" handler="on_add_domain_clicked"/>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            
+            <child>
+              <object class="AdwExpanderRow">
+                <property name="title">Custom domains list</property>
+                <property name="subtitle">Click on items to remove them</property>
+                
+                <child>
+                  <object class="GtkListView" id="domains_list">
+                    <property name="single-click-activate">True</property>
+                    <signal name="activate" handler="on_domain_activated"/>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+  
+  <!-- Models and Adjustments -->
+  <object class="GtkStringList" id="interval_model">
+    <items>
+      <item translatable="yes">1s</item>
+      <item translatable="yes">5s</item>
+      <item translatable="yes">10s</item>
+      <item translatable="yes">30s</item>
+      <item translatable="yes">60s</item>
+    </items>
+  </object>
+  
+  <object class="GtkAdjustment" id="ignored_adjustment">
+    <property name="lower">0</property>
+    <property name="upper">5</property>
+    <property name="step-increment">1</property>
+    <property name="value">1</property>
+  </object>
+  
+  <!-- Settings object -->
+  <object class="GSettings" id="settings">
+    <property name="schema-id">org.gnome.shell.extensions.menubarping</property>
+  </object>
+  
+  <!-- Status labels -->
+  <object class="GtkLabel" id="country_label">
+    <property name="label">Loading...</property>
+  </object>
+  
+  <object class="GtkLabel" id="ip_label">
+    <property name="label">Loading...</property>
+  </object>
+  
+  <object class="GtkLabel" id="vpn_label">
+    <property name="label">Loading...</property>
+  </object>
+</interface>

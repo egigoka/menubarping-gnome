@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.menubarping" path="/org/gnome/shell/extensions/menubarping/">
+    <key name="include-apple-check" type="b">
+      <default>true</default>
+      <summary>Include Apple connectivity check</summary>
+      <description>Check Apple captive portal detection endpoint</description>
+    </key>
+    
+    <key name="include-microsoft-check" type="b">
+      <default>true</default>
+      <summary>Include Microsoft connectivity check</summary>
+      <description>Check Microsoft NCSI endpoint</description>
+    </key>
+    
+    <key name="include-router-check" type="b">
+      <default>false</default>
+      <summary>Include router check</summary>
+      <description>Ping the default router (192.168.1.1)</description>
+    </key>
+    
+    <key name="include-vpn-check" type="b">
+      <default>true</default>
+      <summary>VPN safety check</summary>
+      <description>Show VPN status emoji for restricted countries</description>
+    </key>
+    
+    <key name="ping-interval" type="i">
+      <default>10</default>
+      <range min="1" max="60"/>
+      <summary>Ping interval in seconds</summary>
+      <description>How often to check connectivity (1-60 seconds)</description>
+    </key>
+    
+    <key name="ignored-timeouts" type="i">
+      <default>1</default>
+      <range min="0" max="5"/>
+      <summary>Number of timeouts to ignore</summary>
+      <description>How many consecutive failures to ignore before notification</description>
+    </key>
+    
+    <key name="custom-domains" type="as">
+      <default>[]</default>
+      <summary>Custom domains to ping</summary>
+      <description>List of additional hostnames to ping</description>
+    </key>
+  </schema>
+</schemalist>

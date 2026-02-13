@@ -1,0 +1,9 @@
+{
+  "name": "MenuBarPing",
+  "description": "Monitor internet connectivity with ping checks in the top panel",
+  "uuid": "menubarping@local",
+  "shell-version": ["45", "46", "47", "48", "49"],
+  "version": "1.0",
+  "url": "https://github.com/egigoka/menubarping",
+  "settings-schema": "org.gnome.shell.extensions.menubarping"
+}
